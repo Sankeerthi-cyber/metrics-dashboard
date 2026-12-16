@@ -1,0 +1,80 @@
+<main class="workspace">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">▰</span><span>Metrics <strong>AIOps</strong></span></div>
+    <div class="top-actions" aria-label="Dashboard actions">
+      <button aria-label="Search">⌕</button>
+      <button aria-label="Notifications">◈</button>
+      <button aria-label="Messages">▱</button>
+      <button aria-label="User profile">♙</button>
+    </div>
+  </header>
+  <div class="body">
+    <aside class="sidebar">
+      <nav aria-label="Main navigation">
+        @for (item of navigation; track item) {
+          <button [class.active]="item === 'Home'" type="button"><span>{{ itemIcons[item] }}</span>{{ item }}</button>
+        }
+      </nav>
+    </aside>
+    <section class="content">
+      <div class="page-heading"><div><p class="eyebrow">OPERATIONS CENTER</p><h1>Overview</h1></div><button class="edit-button">EDIT DASHBOARD <span>⌄</span></button></div>
+      <section class="summary-grid" aria-label="Overview metrics">
+        @if (metricsError) {
+          <p role="alert">{{ metricsError }}</p>
+        }
+        @for (metric of metrics; track metric.label) {
+          <article class="metric">
+            <p>{{ metric.label }}</p>
+            <div>
+              <strong [class.danger]="metric.tone === 'danger'">{{ metric.value }}</strong>
+              <span>{{ metric.detail }}</span>
+            </div>
+          </article>
+        }
+      </section>
+      <section class="dashboard-grid">
+        <article class="panel health-panel">
+          <div class="panel-heading">
+            <h2>▧ System Health</h2>
+            @if (systemHealth; as health) {
+              <span>All Devices ({{ health.totalDevices }})⌄</span>
+            }
+          </div>
+          @if (systemHealth; as health) {
+            <div class="health-tabs">
+              <button class="selected"><b>{{ health.poor }}</b><small>Poor</small></button>
+              <button><b>{{ health.fair }}</b><small>Fair</small></button>
+              <button><b>{{ health.good }}</b><small>Good</small></button>
+            </div>
+          } @else if (systemHealthError) {
+            <p role="alert">{{ systemHealthError }}</p>
+          } @else {
+            <p role="status">Loading system health data…</p>
+          }
+          <div class="health-content">
+            <div class="device-list">
+              @if (systemHealth; as health) {
+                <small>{{ devices.length }} of {{ health.totalDevices }}</small>
+              }
+              @for (device of devices; track device.name) {
+                <button type="button" [class.selected-device]="device.name === selectedDevice">
+                  <span>{{ device.name }}</span>
+                  <small>{{ device.type }}</small>
+                  <b>{{ device.score }}</b>
+                </button>
+              }
+            </div>
+            <div class="health-detail">
+              <small>Top Health Issue</small>
+              <strong>Capacity <em>-40</em></strong>
+              <p>The storage pool Test_Dev_Pool is full and oversubscribed.</p>
+            </div>
+          </div>
+          <a href="/">GO TO SYSTEM HEALTH</a>
+        </article>
+        <div class="side-stack"><article class="panel risk-panel"><div class="panel-heading"><h2>◉ Cybersecurity Risks</h2><span>108 Systems</span></div><div class="risk-banner">Potential Ransomware Incident</div><div class="risk-body"><strong>◉<small>High</small></strong><p><b>101</b> Misconfigurations<br><b>19</b> Security Advisories<br><b>4</b> Ransomware Incidents</p></div><a href="/">GO TO CYBERSECURITY</a></article><article class="panel entitlement"><div class="panel-heading"><h2>⚙ Entitlement Expiration</h2></div><div class="three-stats"><span><b class="danger">✖ 1</b>Expired</span><span><b>1</b>Within 30 days</span><span><b>1</b>Within 90 days</span></div><a href="/">GO TO ENTITLEMENTS AND SYSTEM LICENSES</a></article></div>
+        <article class="panel capacity"><div class="panel-heading"><h2>▤ Capacity Approaching Full</h2><span>All⌄</span></div><div class="capacity-tabs"><b>! 8 <small>Imminent</small></b><span>3 Full</span><span>5 Within a week</span><span>31 Within a month</span></div><div class="capacity-row"><span>Disaster Recovery_Pool2<small>UNITY 400 | FCNCH0927C32F2 | Pool</small></span><b>Within 5 hours</b></div></article><article class="panel alerts"><div class="panel-heading"><h2>▧ System Alerts</h2><span>Last 24 hours</span></div><div class="three-stats"><span><b class="danger">✖ 126</b>Critical</span><span><b>6</b>Error</span><span><b>125</b>Warning</span></div><a href="/">GO TO ALERTS</a></article>
+      </section>
+    </section>
+  </div>
+</main>
