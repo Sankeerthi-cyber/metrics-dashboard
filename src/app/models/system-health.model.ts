@@ -9,3 +9,12 @@ export interface SystemHealthApiResponse {
 export interface SystemHealthSummary extends SystemHealthApiResponse {
   totalDevices: number;
 }
+
+export type SystemHealthCategory = 'poor' | 'fair' | 'good';
+
+/** Device details shown when a health category is selected. */
+export interface SystemHealthDevice {
+  name: string;
+  type: string;
+  score: number;
+}

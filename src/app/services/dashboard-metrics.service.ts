@@ -48,13 +48,7 @@ export class DashboardMetricsService {
           detail: 'Available',
           tone: 'normal'
         }
-      ],
-      devices: response.devices.map((device) => ({
-        name: device.name,
-        type: device.type,
-        score: device.score
-      })),
-      selectedDevice: response.selectedDevice
+      ]
     };
   }
 }

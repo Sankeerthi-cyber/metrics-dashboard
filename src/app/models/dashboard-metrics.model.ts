@@ -4,8 +4,6 @@ export interface DashboardMetricsApiResponse {
   contractsExpiringWithinMonth: number;
   collectorsWithIssues: number;
   availableUpdates: number;
-  devices: DashboardDevice[];
-  selectedDevice: string;
 }
 
 /** Display-ready metric values used by the summary cards. */
@@ -19,13 +17,4 @@ export interface DashboardMetric {
 /** Formatted dashboard data passed from the service to the component. */
 export interface DashboardData {
   metrics: DashboardMetric[];
-  devices: DashboardDevice[];
-  selectedDevice: string;
-}
-
-/** Device details displayed in the system health panel. */
-export interface DashboardDevice {
-  name: string;
-  type: string;
-  score: number;
 }

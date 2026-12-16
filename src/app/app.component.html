@@ -37,14 +37,32 @@
           <div class="panel-heading">
             <h2>▧ System Health</h2>
             @if (systemHealth; as health) {
-              <span>All Devices ({{ health.totalDevices }})⌄</span>
+              <span>All Devices ({{ health.totalDevices }})</span>
             }
           </div>
           @if (systemHealth; as health) {
-            <div class="health-tabs">
-              <button class="selected"><b>{{ health.poor }}</b><small>Poor</small></button>
-              <button><b>{{ health.fair }}</b><small>Fair</small></button>
-              <button><b>{{ health.good }}</b><small>Good</small></button>
+            <div class="health-tabs" role="group" aria-label="System health categories">
+              <button
+                type="button"
+                [class.selected]="activeHealthCategory === 'poor'"
+                [attr.aria-pressed]="activeHealthCategory === 'poor'"
+                (click)="selectHealthCategory('poor')">
+                <b>{{ health.poor }}</b><small>Poor</small>
+              </button>
+              <button
+                type="button"
+                [class.selected]="activeHealthCategory === 'fair'"
+                [attr.aria-pressed]="activeHealthCategory === 'fair'"
+                (click)="selectHealthCategory('fair')">
+                <b>{{ health.fair }}</b><small>Fair</small>
+              </button>
+              <button
+                type="button"
+                [class.selected]="activeHealthCategory === 'good'"
+                [attr.aria-pressed]="activeHealthCategory === 'good'"
+                (click)="selectHealthCategory('good')">
+                <b>{{ health.good }}</b><small>Good</small>
+              </button>
             </div>
           } @else if (systemHealthError) {
             <p role="alert">{{ systemHealthError }}</p>
@@ -53,15 +71,21 @@
           }
           <div class="health-content">
             <div class="device-list">
-              @if (systemHealth; as health) {
-                <small>{{ devices.length }} of {{ health.totalDevices }}</small>
-              }
-              @for (device of devices; track device.name) {
-                <button type="button" [class.selected-device]="device.name === selectedDevice">
-                  <span>{{ device.name }}</span>
-                  <small>{{ device.type }}</small>
-                  <b>{{ device.score }}</b>
-                </button>
+              @if (isLoadingHealthSystems) {
+                <small role="status">Loading {{ activeHealthCategory }} systems…</small>
+              } @else if (healthSystemsError) {
+                <small role="alert">{{ healthSystemsError }}</small>
+              } @else {
+                @if (systemHealth; as health) {
+                  <small>{{ healthSystems.length }} of {{ health[activeHealthCategory] }}</small>
+                }
+                @for (device of healthSystems; track device.name) {
+                  <button type="button" [class.selected-device]="device.name === selectedDevice">
+                    <span>{{ device.name }}</span>
+                    <small>{{ device.type }}</small>
+                    <b>{{ device.score }}</b>
+                  </button>
+                }
               }
             </div>
             <div class="health-detail">

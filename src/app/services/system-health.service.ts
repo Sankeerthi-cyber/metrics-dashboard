@@ -2,7 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import {
+  SystemHealthCategory,
   SystemHealthApiResponse,
+  SystemHealthDevice,
   SystemHealthSummary
 } from '../models/system-health.model';
 
@@ -23,5 +25,11 @@ export class SystemHealthService {
           totalDevices: response.poor + response.fair + response.good
         }))
       );
+  }
+
+  getSystemsByCategory(category: SystemHealthCategory): Observable<SystemHealthDevice[]> {
+    return this.http.get<SystemHealthDevice[]>(`${this.endpoint}/systems`, {
+      params: { category }
+    });
   }
 }

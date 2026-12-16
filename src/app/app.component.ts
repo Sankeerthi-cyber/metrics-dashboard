@@ -6,8 +6,12 @@ import {
   OnInit
 } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { DashboardDevice, DashboardMetric } from './models/dashboard-metrics.model';
-import { SystemHealthSummary } from './models/system-health.model';
+import { DashboardMetric } from './models/dashboard-metrics.model';
+import {
+  SystemHealthCategory,
+  SystemHealthDevice,
+  SystemHealthSummary
+} from './models/system-health.model';
 import { DashboardMetricsService } from './services/dashboard-metrics.service';
 import { SystemHealthService } from './services/system-health.service';
 
@@ -46,10 +50,13 @@ export class AppComponent implements OnInit, OnDestroy {
   //Metrics supplied by the dashboard service.
   metrics: DashboardMetric[] = [];
 
-  // Devices displayed in the system health panel.
-  devices: DashboardDevice[] = [];
+  // Category whose systems are currently displayed.
+  activeHealthCategory: SystemHealthCategory = 'poor';
 
-  // Device name used to highlight the selected row.
+  // Systems returned for the selected health category.
+  healthSystems: SystemHealthDevice[] = [];
+
+  // Device name used to highlight the selected system row.
   selectedDevice = '';
 
   // Error text rendered when the metrics request fails.
@@ -61,8 +68,13 @@ export class AppComponent implements OnInit, OnDestroy {
   // Error text rendered when the system health request fails.
   systemHealthError: string | null = null;
 
+  // Loading and error state for the selected category's systems.
+  isLoadingHealthSystems = true;
+  healthSystemsError: string | null = null;
+
   // Collects request subscriptions so they can be disposed on destroy.
   private readonly dataSubscriptions = new Subscription();
+  private healthSystemsSubscription = Subscription.EMPTY;
 
   constructor(
     private readonly dashboardMetricsService: DashboardMetricsService,
@@ -75,8 +87,6 @@ export class AppComponent implements OnInit, OnDestroy {
       this.dashboardMetricsService.getDashboardMetrics().subscribe({
         next: (dashboard) => {
           this.metrics = dashboard.metrics;
-          this.devices = dashboard.devices;
-          this.selectedDevice = dashboard.selectedDevice;
           this.metricsError = null;
           this.changeDetectorRef.markForCheck();
         },
@@ -102,9 +112,38 @@ export class AppComponent implements OnInit, OnDestroy {
         }
       })
     );
+
+    this.selectHealthCategory(this.activeHealthCategory);
+  }
+
+  selectHealthCategory(category: SystemHealthCategory): void {
+    this.activeHealthCategory = category;
+    this.healthSystemsSubscription.unsubscribe();
+    this.healthSystems = [];
+    this.selectedDevice = '';
+    this.healthSystemsError = null;
+    this.isLoadingHealthSystems = true;
+
+    this.healthSystemsSubscription = this.systemHealthService
+      .getSystemsByCategory(category)
+      .subscribe({
+        next: (systems) => {
+          this.healthSystems = systems;
+          this.selectedDevice = systems[0]?.name ?? '';
+          this.isLoadingHealthSystems = false;
+          this.changeDetectorRef.markForCheck();
+        },
+        error: (error: unknown) => {
+          console.error(`Failed to load ${category} system health data.`, error);
+          this.healthSystemsError = `Could not load ${category} systems.`;
+          this.isLoadingHealthSystems = false;
+          this.changeDetectorRef.markForCheck();
+        }
+      });
   }
 
   ngOnDestroy(): void {
     this.dataSubscriptions.unsubscribe();
+    this.healthSystemsSubscription.unsubscribe();
   }
 }
